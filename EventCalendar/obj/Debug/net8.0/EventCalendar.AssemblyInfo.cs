@@ -14,7 +14,7 @@ using System.Reflection;
 [assembly: System.Reflection.AssemblyCompanyAttribute("EventCalendar")]
 [assembly: System.Reflection.AssemblyConfigurationAttribute("Debug")]
 [assembly: System.Reflection.AssemblyFileVersionAttribute("1.0.0.0")]
-[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+70b1efccbad9e28cf71ef494cbd85907dd0a6fb6")]
+[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+9b3288818524b7295e0472c5e2774cc2a277601d")]
 [assembly: System.Reflection.AssemblyProductAttribute("EventCalendar")]
 [assembly: System.Reflection.AssemblyTitleAttribute("EventCalendar")]
 [assembly: System.Reflection.AssemblyVersionAttribute("1.0.0.0")]

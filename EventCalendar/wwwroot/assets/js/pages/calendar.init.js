@@ -1,9 +1,3 @@
-/**
-* Theme: Ubold - Responsive Bootstrap 5 Admin Dashboard
-* Author: Coderthemes
-* Component: Full-Calendar
-*/
-
 !function ($) {
     "use strict";
 
@@ -16,21 +10,28 @@
             this.$btnDeleteEvent = $("#btn-delete-event"),
             this.$btnSaveEvent = $("#btn-save-event"),
             this.$modalTitle = $("#modal-title"),
-            this.$datetimeDatepicker = $("#datetime-datepicker"),
-            this.$calendarObj = null,
+            this.$startTime = $("#start-time");
+        this.$endTime = $("#end-time");
+        this.$selectedDateText = $("#selected-date-text");
+        this.$selectedDate = null;
+        this.$calendarObj = null,
             this.$selectedEvent = null,
             this.$newEventData = null
     };
 
-    CalendarApp.prototype.toggleDateTimeInput = function () {
-        var dateTimeVeiwType = this.$calendarObj.view.type;
-        if (dateTimeVeiwType === 'dayGridMonth') {
-            $("#datetime-datepicker").closest('#dateTime-Veiw').show();
-        } else {
-            $("#datetime-datepicker").closest('#dateTime-Veiw').hide();
-        }
-    }
+    CalendarApp.prototype.updateFromDrag = function (event, revertFunc) {
 
+        $.post('/EventCalendar/Update', {
+            Id: event.id,
+            Title: event.title,
+            StartDate: event.start.toISOString(),
+            EndDate: event.end ? event.end.toISOString() : null,
+            ClassName: event.classNames[0]
+        }).fail(function () {
+            alert('Update failed');
+            revertFunc(); // rollback
+        });
+    };
 
     /* on click on event */
     CalendarApp.prototype.onEventClick = function (info) {
@@ -44,6 +45,37 @@
         this.$selectedEvent = info.event;
         $("#sakib").val(this.$selectedEvent.title);
         $("#event-category").val(this.$selectedEvent.classNames[0]);
+
+        let start = info.event.start;
+        let end = info.event.end;
+
+        if (!end) {
+            end = new Date(start.getTime() + 60 * 60 * 1000);
+        }
+
+        this.$selectedDate = start;
+
+        // show date text
+        this.$selectedDateText.text(
+            "Date: " + start.toLocaleDateString('en-GB', {
+                weekday: 'long',
+                day: '2-digit',
+                month: 'short',
+                year: 'numeric'
+            })
+        );
+
+        // set start time
+        this.$startTime.val(
+            String(start.getHours()).padStart(2, '0') + ':' +
+            String(start.getMinutes()).padStart(2, '0')
+        );
+
+        // set end time
+        this.$endTime.val(
+            String(end.getHours()).padStart(2, '0') + ':' +
+            String(end.getMinutes()).padStart(2, '0')
+        );
     },
 
         /* on select */
@@ -56,17 +88,52 @@
             this.$btnDeleteEvent.hide();
             this.$modalTitle.text('Add New Event');
 
-            
 
-        var dateTimeVeiwSelect = this.$calendarObj.view.type;
-        if (dateTimeVeiwSelect === 'dayGridMonth') {
-            let d = info.date;
-            let dateStr = d.getFullYear() + '-' +
-                String(d.getMonth() + 1).padStart(2, '0') + '-' +
-                String(d.getDate()).padStart(2, '0');
+            let viewType = this.$calendarObj.view.type;
+            if (viewType === 'dayGridMonth') {
 
-            this.$datetimeDatepicker.val(dateStr);
-        } 
+                this.$selectedDate = info.date;
+
+                let d = info.date;
+                this.$selectedDateText.text(
+                    "Date: " + d.toLocaleDateString('en-GB', {
+                        weekday: 'long',
+                        day: '2-digit',
+                        month: 'short',
+                        year: 'numeric'
+                    })
+                );
+            } else {
+                let start = info.date;
+                let end = info.end;
+
+                if (!end) {
+                    end = new Date(start.getTime() + 60 * 60 * 1000);
+                }
+
+                this.$selectedDate = start;
+
+                // show date
+                this.$selectedDateText.text(
+                    "Date: " + start.toLocaleDateString('en-GB', {
+                        weekday: 'long',
+                        day: '2-digit',
+                        month: 'short',
+                        year: 'numeric'
+                    })
+                );
+
+                // set times FROM SLOT
+                this.$startTime.val(
+                    String(start.getHours()).padStart(2, '0') + ':' +
+                    String(start.getMinutes()).padStart(2, '0')
+                );
+
+                this.$endTime.val(
+                    String(end.getHours()).padStart(2, '0') + ':' +
+                    String(end.getMinutes()).padStart(2, '0')
+                );
+            }
 
             this.$modal.show();
             this.$calendarObj.unselect();
@@ -131,13 +198,14 @@
                 // dayMaxEventRows: false, // allow "more" link when too many events
                 selectable: true,
 
-                viewDidMount: function () {
-                    $this.toggleDateTimeInput();
+                eventDrop: function (info) {
+                    $this.updateFromDrag(info.event, info.revert);
                 },
-                datesSet: function () {
-                    $this.toggleDateTimeInput();
+
+                eventResize: function (info) {
+                    $this.updateFromDrag(info.event, info.revert);
                 },
-                
+
                 dateClick: function (info) { $this.onSelect(info); },
                 eventClick: function (info) { $this.onEventClick(info); }
             });
@@ -153,42 +221,49 @@
                 e.preventDefault();
                 var form = $this.$formEvent[0];
 
+                function buildDateTime(date, time) {
+                    return (
+                        date.getFullYear() + '-' +
+                        String(date.getMonth() + 1).padStart(2, '0') + '-' +
+                        String(date.getDate()).padStart(2, '0') +
+                        'T' + time + ':00'
+                    );
+                }
+
 
                 if (form.checkValidity()) {
+
+                    let startDateTime = buildDateTime($this.$selectedDate, $this.$startTime.val());
+                    let endDateTime = buildDateTime($this.$selectedDate, $this.$endTime.val());
 
                     if ($this.$selectedEvent) {
                         // UPDATE
                         $.post('/EventCalendar/Update', {
                             Id: $this.$selectedEvent.id,
                             Title: $("#sakib").val(),
-                            StartDate: $this.$selectedEvent.startStr,
-                            EndDate: $this.$selectedEvent.endStr,
+                            StartDate: startDateTime,
+                            EndDate: endDateTime,
                             ClassName: $("#event-category").val()
                         }, function () {
+                            $this.$selectedEvent.setStart(startDateTime);
+                            $this.$selectedEvent.setEnd(endDateTime);
                             $this.$selectedEvent.setProp('title', $("#sakib").val());
                             $this.$selectedEvent.setProp('classNames', [$("#event-category").val()]);
                             $this.$modal.hide();
                         });
                     } else {
-                        var dateTimeValue;
-                        var dateTimeViewCreate = $this.$calendarObj.view.type;
 
-                        if (dateTimeViewCreate === 'dayGridMonth') {
-                            dateTimeValue = $this.$datetimeDatepicker.val();
-                        } else {
-                            dateTimeValue = $this.$newEventData.dateStr;
-                        }
-                        
                         $.post('/EventCalendar/Create', {
                             Title: $("#sakib").val(),
-                            StartDate: dateTimeValue,
-                            EndDate: null,
+                            StartDate: startDateTime,
+                            EndDate: endDateTime,
                             ClassName: $("#event-category").val()
                         }, function (res) {
                             $this.$calendarObj.addEvent({
                                 id: res.id,
                                 title: res.title,
                                 start: res.startDate,
+                                end: res.endDate,
                                 className: res.className
                             });
                             $this.$modal.hide();
