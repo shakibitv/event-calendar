@@ -16,10 +16,20 @@
             this.$btnDeleteEvent = $("#btn-delete-event"),
             this.$btnSaveEvent = $("#btn-save-event"),
             this.$modalTitle = $("#modal-title"),
+            this.$datetimeDatepicker = $("#datetime-datepicker"),
             this.$calendarObj = null,
             this.$selectedEvent = null,
             this.$newEventData = null
     };
+
+    CalendarApp.prototype.toggleDateTimeInput = function () {
+        var dateTimeVeiwType = this.$calendarObj.view.type;
+        if (dateTimeVeiwType === 'dayGridMonth') {
+            $("#datetime-datepicker").closest('#dateTime-Veiw').show();
+        } else {
+            $("#datetime-datepicker").closest('#dateTime-Veiw').hide();
+        }
+    }
 
 
     /* on click on event */
@@ -45,6 +55,18 @@
             this.$newEventData = info;
             this.$btnDeleteEvent.hide();
             this.$modalTitle.text('Add New Event');
+
+            
+
+        var dateTimeVeiwSelect = this.$calendarObj.view.type;
+        if (dateTimeVeiwSelect === 'dayGridMonth') {
+            let d = info.date;
+            let dateStr = d.getFullYear() + '-' +
+                String(d.getMonth() + 1).padStart(2, '0') + '-' +
+                String(d.getDate()).padStart(2, '0');
+
+            this.$datetimeDatepicker.val(dateStr);
+        } 
 
             this.$modal.show();
             this.$calendarObj.unselect();
@@ -74,31 +96,6 @@
                 }
             });
 
-            //var defaultEvents = [{
-            //    title: 'Meeting with Mr. Shreyu',
-            //    start: new Date($.now() + 158000000),
-            //    end: new Date($.now() + 338000000),
-            //    className: 'bg-warning'
-            //},
-            //{
-            //    title: 'Interview - Backend Engineer',
-            //    start: today,
-            //    end: today,
-            //    className: 'bg-success'
-            //},
-            //{
-            //    title: 'Phone Screen - Frontend Engineer',
-            //    start: new Date($.now() + 168000000),
-            //    className: 'bg-info'
-            //},
-            //{
-            //    title: 'Buy Design Assets',
-            //    start: new Date($.now() + 338000000),
-            //    end: new Date($.now() + 338000000 * 1.2),
-            //    className: 'bg-primary',
-            //}];
-
-            //var defaultEvents = ""
 
             var $this = this;
 
@@ -119,7 +116,7 @@
                     next: 'Next'
                 },
                 timeZone: 'local',
-                initialView: 'dayGridMonth',
+                //initialView: 'dayGridMonth',
                 handleWindowResize: true,
                 height: $(window).height() - 200,
                 headerToolbar: {
@@ -133,6 +130,14 @@
                 droppable: true, // this allows things to be dropped onto the calendar !!!
                 // dayMaxEventRows: false, // allow "more" link when too many events
                 selectable: true,
+
+                viewDidMount: function () {
+                    $this.toggleDateTimeInput();
+                },
+                datesSet: function () {
+                    $this.toggleDateTimeInput();
+                },
+                
                 dateClick: function (info) { $this.onSelect(info); },
                 eventClick: function (info) { $this.onEventClick(info); }
             });
@@ -144,36 +149,9 @@
                 $this.onSelect({ date: new Date(), allDay: true });
             });
 
-            //// save event
-            //$this.$formEvent.on('submit', function (e) {
-            //    e.preventDefault();
-            //    var form = $this.$formEvent[0];
-
-            //    // validation
-            //    if (form.checkValidity()) {
-            //        if ($this.$selectedEvent) {
-            //            $this.$selectedEvent.setProp('title', $("#sakib").val());
-            //            $this.$selectedEvent.setProp('classNames', [$("#event-category").val()]);
-            //        } else {
-            //            var eventData = {
-            //                title: $("#sakib").val(),
-            //                start: $this.$newEventData.date,
-            //                allDay: $this.$newEventData.allDay,
-            //                className: $("#event-category").val()
-            //            }
-            //            $this.$calendarObj.addEvent(eventData);
-            //        }
-            //        $this.$modal.hide();
-            //    } else {
-            //        e.stopPropagation();
-            //        form.classList.add('was-validated');
-            //    }
-            //});
-
             $this.$formEvent.on('submit', function (e) {
                 e.preventDefault();
                 var form = $this.$formEvent[0];
-
 
 
                 if (form.checkValidity()) {
@@ -192,9 +170,18 @@
                             $this.$modal.hide();
                         });
                     } else {
+                        var dateTimeValue;
+                        var dateTimeViewCreate = $this.$calendarObj.view.type;
+
+                        if (dateTimeViewCreate === 'dayGridMonth') {
+                            dateTimeValue = $this.$datetimeDatepicker.val();
+                        } else {
+                            dateTimeValue = $this.$newEventData.dateStr;
+                        }
+                        
                         $.post('/EventCalendar/Create', {
                             Title: $("#sakib").val(),
-                            StartDate: $this.$newEventData.dateStr,
+                            StartDate: dateTimeValue,
                             EndDate: null,
                             ClassName: $("#event-category").val()
                         }, function (res) {

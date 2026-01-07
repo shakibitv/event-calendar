@@ -9,7 +9,12 @@
     <link rel="stylesheet" href="~/EventCalendar.styles.css" asp-append-version="true" />
     
     <!-- Plugin css -->
-    <link href="assets/libs/fullcalendar/main.min.css" rel="stylesheet" type="text/css" />
+    <link href="~/assets/libs/fullcalendar/main.min.css" rel="stylesheet" type="text/css" />
+    <link href="~/assets/libs/spectrum-colorpicker2/spectrum.min.css" rel="stylesheet" type="text/css">
+    <link href="~/assets/libs/flatpickr/flatpickr.min.css" rel="stylesheet" type="text/css" />
+    <link href="~/assets/libs/clockpicker/bootstrap-clockpicker.min.css" rel="stylesheet" type="text/css" />
+    <link href="~/assets/libs/bootstrap-datepicker/css/bootstrap-datepicker.min.css" rel="stylesheet" type="text/css" />
+    <link href="~/assets/libs/bootstrap-datepicker/css/bootstrap-datepicker.min.css" rel="stylesheet" type="text/css" />
 
     <!-- Theme Config Js -->
     <script src="~/assets/js/head.js"></script>
@@ -19,6 +24,7 @@
 
     <!-- Icons css -->
     <link href="~/assets/css/icons.min.css" rel="stylesheet" type="text/css" />
+
 </head>
 <body>
     <header>
@@ -69,9 +75,14 @@
     <!-- plugin js -->
     <script src="~/assets/libs/moment/min/moment.min.js"></script>
     <script src="~/assets/libs/fullcalendar/main.min.js"></script>
+    <script src="~/assets/libs/flatpickr/flatpickr.min.js"></script>
+    <script src="~/assets/libs/spectrum-colorpicker2/spectrum.min.js"></script>
+    <script src="~/assets/libs/clockpicker/bootstrap-clockpicker.min.js"></script>
+    <script src="~/assets/libs/bootstrap-datepicker/js/bootstrap-datepicker.min.js"></script>
 
     <!-- Calendar init -->
     <script src="~/assets/js/pages/calendar.init.js"></script>
+    <script src="~/assets/js/pages/form-pickers.init.js"></script>
 
 
     @await RenderSectionAsync("Scripts", required: false)

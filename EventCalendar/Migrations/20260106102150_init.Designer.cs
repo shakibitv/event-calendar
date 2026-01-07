@@ -12,7 +12,7 @@ using Microsoft.EntityFrameworkCore.Storage.ValueConversion;
 namespace EventCalendar.Migrations
 {
     [DbContext(typeof(AppDbContext))]
-    [Migration("20260106064842_init")]
+    [Migration("20260106102150_init")]
     partial class init
     {
         /// <inheritdoc />
